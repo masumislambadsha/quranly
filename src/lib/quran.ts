@@ -1,9 +1,19 @@
-import { SurahMeta, Ayah } from '../types/quran';
+import { SurahMeta, Ayah } from "../types/quran";
 
-function getBaseUrl() {
-  if (typeof window !== 'undefined') return '';
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+// Dynamic imports for server-side only modules to prevent bundling in browser
+let fs: any;
+if (typeof window === "undefined") {
+  fs = require("fs");
+}
+
+function getDataPath(relativePath: string) {
+  // Use string concatenation instead of path.join to avoid Turbopack
+  // treating this as a broad file pattern and over-bundling public/
+  const cwd = process.cwd();
+  const normalized = relativePath.startsWith("/")
+    ? relativePath
+    : "/" + relativePath;
+  return cwd + "/public" + normalized;
 }
 
 let cachedSurahs: SurahMeta[] | null = null;
@@ -11,12 +21,21 @@ let cachedSurahs: SurahMeta[] | null = null;
 export async function getSurahs(): Promise<SurahMeta[]> {
   if (cachedSurahs) return cachedSurahs;
 
-  const baseUrl = getBaseUrl();
   try {
-    const res = await fetch(`${baseUrl}/source/surah.json`);
-    if (!res.ok) throw new Error('Failed to fetch surah list');
+    let surahs: any[];
 
-    const surahs: any[] = await res.json();
+    if (typeof window === "undefined" && fs) {
+      // Server-side
+      const filePath = getDataPath("/source/surah.json");
+      const data = fs.readFileSync(filePath, "utf8");
+      surahs = JSON.parse(data);
+    } else {
+      // Client-side
+      const res = await fetch("/source/surah.json");
+      if (!res.ok) throw new Error("Failed to fetch surah list");
+      surahs = await res.json();
+    }
+
     cachedSurahs = surahs.map((s) => ({
       index: s.index,
       title: s.title,
@@ -29,47 +48,56 @@ export async function getSurahs(): Promise<SurahMeta[]> {
 
     return cachedSurahs!;
   } catch (error) {
-    console.error('Error fetching surah.json:', error);
+    console.error("Error getting surahs:", error);
     return [];
   }
 }
 
 export async function getAyahsBySurah(surahIndex: number): Promise<Ayah[]> {
-  const baseUrl = getBaseUrl();
-  const surahPath = `/source/surah/surah_${surahIndex}.json`;
-  const transPath = `/source/translation/en/en_translation_${surahIndex}.json`;
+  const surahRelativePath = `/source/surah/surah_${surahIndex}.json`;
+  const transRelativePath = `/source/translation/en/en_translation_${surahIndex}.json`;
 
   try {
-    const [surahRes, transRes] = await Promise.all([
-      fetch(`${baseUrl}${surahPath}`),
-      fetch(`${baseUrl}${transPath}`)
-    ]);
+    let surahData: any;
+    let transData: any;
 
-    if (!surahRes.ok || !transRes.ok) {
-      console.warn(`Could not find data for surah ${surahIndex}`);
-      return [];
+    if (typeof window === "undefined" && fs) {
+      // Server-side
+      surahData = JSON.parse(
+        fs.readFileSync(getDataPath(surahRelativePath), "utf8"),
+      );
+      transData = JSON.parse(
+        fs.readFileSync(getDataPath(transRelativePath), "utf8"),
+      );
+    } else {
+      // Client-side
+      const [surahRes, transRes] = await Promise.all([
+        fetch(surahRelativePath),
+        fetch(transRelativePath),
+      ]);
+      if (!surahRes.ok || !transRes.ok)
+        throw new Error("Failed to fetch ayahs");
+      surahData = await surahRes.json();
+      transData = await transRes.json();
     }
-
-    const surahData = await surahRes.json();
-    const transData = await transRes.json();
 
     const ayahs: Ayah[] = [];
     const verses = surahData.verse;
     const translations = transData.verse;
 
     Object.keys(verses).forEach((key) => {
-      const number = parseInt(key.split('_')[1], 10);
+      const number = parseInt(key.split("_")[1], 10);
       ayahs.push({
         number,
         arabic: verses[key],
-        translation: translations[key] || '',
+        translation: translations[key] || "",
         surahIndex,
       });
     });
 
     return ayahs.sort((a, b) => a.number - b.number);
   } catch (error) {
-    console.error(`Error fetching ayahs for surah ${surahIndex}:`, error);
+    console.error(`Error getting ayahs for surah ${surahIndex}:`, error);
     return [];
   }
 }
@@ -78,16 +106,17 @@ export async function searchAyahs(query: string): Promise<Ayah[]> {
   if (!query) return [];
   const lowercaseQuery = query.toLowerCase();
 
-
   const surahs = await getSurahs();
   let results: Ayah[] = [];
 
   const allResults = await Promise.all(
-    surahs.slice(0, 30).map(s => getAyahsBySurah(parseInt(s.index, 10)))
+    surahs.slice(0, 30).map((s) => getAyahsBySurah(parseInt(s.index, 10))),
   );
 
-  allResults.forEach(ayahs => {
-    const matches = ayahs.filter(a => a.translation.toLowerCase().includes(lowercaseQuery));
+  allResults.forEach((ayahs) => {
+    const matches = ayahs.filter((a) =>
+      a.translation.toLowerCase().includes(lowercaseQuery),
+    );
     results = results.concat(matches);
   });
 
