@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSettings } from "@/context/SettingsContext";
 import { useEffect, useState } from "react";
 import { SurahMeta } from "@/types/quran";
+import { Bookmark, ArrowLeft, BookmarkX } from "lucide-react";
 
 export default function LibraryPage() {
   const { favourites, toggleFavourite } = useSettings();
@@ -20,27 +21,22 @@ export default function LibraryPage() {
   );
 
   return (
-    <main className="pt-24 pb-12 px-6 lg:px-24 max-w-7xl mx-auto min-h-screen">
-      <header className="mb-16">
-        <p className="text-primary-container font-label uppercase tracking-[0.2em] text-xs mb-2">
+    <main className="pt-24 pb-12 px-4 sm:px-6 lg:px-24 max-w-7xl mx-auto min-h-screen">
+      <header className="mb-8 md:mb-16">
+        <p className="text-primary-container font-label uppercase tracking-[0.2em] text-[10px] md:text-xs mb-2">
           Your Collection
         </p>
-        <h1 className="text-5xl lg:text-7xl font-headline text-on-surface tracking-tight">
+        <h1 className="text-4xl md:text-7xl font-headline text-on-surface tracking-tight">
           Library
         </h1>
-        <p className="text-on-secondary-container font-body italic mt-3 opacity-70">
+        <p className="text-on-secondary-container font-body italic mt-3 opacity-70 text-sm md:text-base">
           Surahs you&apos;ve saved for quick access.
         </p>
       </header>
 
       {favouriteSurahs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-32 gap-6 text-center">
-          <span
-            className="material-symbols-outlined text-6xl text-stone-700"
-            style={{ fontVariationSettings: "'FILL' 0" }}
-          >
-            bookmark
-          </span>
+        <div className="flex flex-col items-center justify-center py-20 md:py-32 gap-6 text-center">
+          <Bookmark size={56} className="text-stone-700" />
           <p className="text-stone-500 font-body italic text-lg">
             No saved surahs yet.
           </p>
@@ -51,9 +47,7 @@ export default function LibraryPage() {
             href="/"
             className="mt-4 inline-flex items-center gap-2 text-amber-500 hover:text-amber-400 text-sm font-label tracking-wide transition-colors"
           >
-            <span className="material-symbols-outlined text-base">
-              arrow_back
-            </span>
+            <ArrowLeft size={14} />
             Browse Surahs
           </Link>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSettings } from "@/context/SettingsContext";
+import { Bookmark, BookmarkCheck } from "lucide-react";
 
 export function FavouriteButton({ surahId }: { surahId: number }) {
   const { isFavourite, toggleFavourite } = useSettings();
@@ -16,12 +17,7 @@ export function FavouriteButton({ surahId }: { surahId: number }) {
           : "border-stone-700 text-stone-400 hover:border-amber-500/50 hover:text-amber-400"
       }`}
     >
-      <span
-        className="material-symbols-outlined text-base"
-        style={{ fontVariationSettings: fav ? "'FILL' 1" : "'FILL' 0" }}
-      >
-        bookmark
-      </span>
+      {fav ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
       {fav ? "Saved to Library" : "Save to Library"}
     </button>
   );

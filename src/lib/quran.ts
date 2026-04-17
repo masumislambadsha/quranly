@@ -1,14 +1,14 @@
 import { SurahMeta, Ayah } from "../types/quran";
 
-// Dynamic imports for server-side only modules to prevent bundling in browser
+
 let fs: any;
 if (typeof window === "undefined") {
   fs = require("fs");
 }
 
 function getDataPath(relativePath: string) {
-  // Use string concatenation instead of path.join to avoid Turbopack
-  // treating this as a broad file pattern and over-bundling public/
+
+
   const cwd = process.cwd();
   const normalized = relativePath.startsWith("/")
     ? relativePath
@@ -25,12 +25,12 @@ export async function getSurahs(): Promise<SurahMeta[]> {
     let surahs: any[];
 
     if (typeof window === "undefined" && fs) {
-      // Server-side
+
       const filePath = getDataPath("/source/surah.json");
       const data = fs.readFileSync(filePath, "utf8");
       surahs = JSON.parse(data);
     } else {
-      // Client-side
+
       const res = await fetch("/source/surah.json");
       if (!res.ok) throw new Error("Failed to fetch surah list");
       surahs = await res.json();
@@ -62,7 +62,7 @@ export async function getAyahsBySurah(surahIndex: number): Promise<Ayah[]> {
     let transData: any;
 
     if (typeof window === "undefined" && fs) {
-      // Server-side
+
       surahData = JSON.parse(
         fs.readFileSync(getDataPath(surahRelativePath), "utf8"),
       );
@@ -70,7 +70,7 @@ export async function getAyahsBySurah(surahIndex: number): Promise<Ayah[]> {
         fs.readFileSync(getDataPath(transRelativePath), "utf8"),
       );
     } else {
-      // Client-side
+
       const [surahRes, transRes] = await Promise.all([
         fetch(surahRelativePath),
         fetch(transRelativePath),

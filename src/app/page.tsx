@@ -7,15 +7,15 @@ export default async function HomePage() {
   const surahs = await getSurahs();
 
   return (
-    <main className="pt-24 pb-12 px-6 lg:px-24 max-w-7xl mx-auto">
-      <header className="mb-16 text-center">
-        <h1 className="text-6xl md:text-8xl font-headline font-bold text-primary tracking-tighter mb-4">Al-Qur&apos;an</h1>
-        <p className="text-on-secondary-container font-body italic text-lg max-w-2xl mx-auto opacity-80">
+    <main className="pt-24 pb-12 px-4 sm:px-6 lg:px-24 max-w-7xl mx-auto">
+      <header className="mb-12 md:mb-16 text-center">
+        <h1 className="text-5xl md:text-8xl font-headline font-bold text-primary tracking-tighter mb-4">Al-Qur&apos;an</h1>
+        <p className="text-on-secondary-container font-body italic text-base md:text-lg max-w-2xl mx-auto opacity-80 leading-relaxed px-4">
           The Noble Recitation. An editorial edition dedicated to scholarly reflection and spiritual clarity.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 font-noto-arabic">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 font-noto-arabic">
         {surahs.map((surah) => (
           <SurahCard key={surah.index} surah={surah} />
         ))}

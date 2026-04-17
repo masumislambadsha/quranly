@@ -12,7 +12,7 @@ export function SurahCard({ surah }: SurahCardProps) {
   return (
     <Link
       href={`/surah/${index}`}
-      className={`group relative p-6 transition-all duration-300 cursor-pointer flex justify-between items-center ${
+      className={`group relative p-4 sm:p-6 transition-all duration-300 cursor-pointer flex justify-between items-center ${
         isSpecial
         ? 'bg-surface-container-lowest border border-outline-variant/20 hover:bg-surface-container-high'
         : 'bg-surface-container-low hover:bg-surface-container-high'
